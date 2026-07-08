@@ -32,3 +32,10 @@ platform.claude.com
 downloads.claude.ai
 bridge.claudeusercontent.com
 claudeusercontent.com
+
+docker:
+docker.io
+registry-1.docker.io
+auth.docker.io
+production.cloudflare.docker.com
+download.docker.com
