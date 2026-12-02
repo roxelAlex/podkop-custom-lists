@@ -39,3 +39,6 @@ registry-1.docker.io
 auth.docker.io
 production.cloudflare.docker.com
 download.docker.com
+
+misc:
+rule34.world
