@@ -9,6 +9,7 @@ SOURCE_URL = "https://raw.githubusercontent.com/itdoginfo/allow-domains/main/Rus
 
 ROOT = Path(__file__).resolve().parent
 GROUPS_FILE = ROOT / "groups.txt"
+README_FILE = ROOT / "README.md"
 
 DIST_DIR = ROOT / "dist"
 RUSSIA_INSIDE_OUT_FILE = DIST_DIR / "russia-inside-custom.lst"
@@ -131,6 +132,31 @@ def clean_old_generated_lists() -> None:
         path.unlink()
 
 
+def write_readme() -> None:
+    raw_base = "https://raw.githubusercontent.com/roxelAlex/podkop-custom-lists/main/dist"
+    lines = [
+        "<!-- Этот файл генерируется build.py. Не редактируйте его вручную. -->",
+        "# Списки доменов для Podkop",
+        "",
+        "Скопируйте нужную Raw-ссылку в поле **Внешние списки доменов (Remote Domains Lists)** нужной секции Podkop. Затем нажмите **Сохранить и применить**.",
+        "",
+        "| Список | Raw-ссылка |",
+        "| --- | --- |",
+    ]
+
+    for path in sorted(DIST_DIR.glob("*.lst")):
+        url = f"{raw_base}/{path.name}"
+        lines.append(f"| [`{path.name}`]({url}) | `{url}` |")
+
+    lines.extend([
+        "",
+        "`russia-inside-custom.lst` собирается из [Russia inside](https://github.com/itdoginfo/allow-domains) без доменов из отдельных групп и их поддоменов.",
+        "",
+        "Чтобы добавить или изменить отдельный список, отредактируйте [groups.txt](groups.txt). GitHub Actions обновит списки и эту таблицу.",
+    ])
+    README_FILE.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def main() -> None:
     groups = load_groups()
     original_domains = fetch_russia_inside_domains()
@@ -154,6 +180,7 @@ def main() -> None:
         write_list(DIST_DIR / f"{group_name}.lst", domains)
 
     write_list(RUSSIA_INSIDE_OUT_FILE, custom_russia_inside)
+    write_readme()
 
     print("Build complete")
     print(f"Original Russia inside domains: {len(original_domains)}")
